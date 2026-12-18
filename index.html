@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="本地导入 Word 题库，在手机浏览器里离线刷题。数据只保存在本机。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="刷题本">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>刷题本 · 本地 Word 题库</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/vendor/mammoth.browser.min.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/parser.js" defer></script>
+  <script src="js/importer.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app" data-screen="home">
+    <!-- 首页 -->
+    <section id="screen-home" class="screen" aria-labelledby="homeTitle">
+      <header class="home-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="3" width="14" height="18" rx="3"></rect>
+              <path d="M9 8h6M9 12h4"></path>
+              <path d="m9 16.5 1.8 1.8 3.4-3.8"></path>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <h1 id="homeTitle">刷题本</h1>
+            <p>本地题库 · 离线可用</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn icon-btn-soft" data-action="open-format-help" aria-label="查看支持的 Word 格式" title="格式说明">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.2"></circle>
+            <path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2-2.7 3.7"></path>
+            <path d="M12 17h.01"></path>
+          </svg>
+        </button>
+      </header>
+      <main id="homeContent" class="screen-scroll home-content"></main>
+    </section>
+
+    <!-- 刷题页 -->
+    <section id="screen-quiz" class="screen screen-quiz" aria-label="刷题" hidden>
+      <header class="quiz-top">
+        <button type="button" class="icon-btn" data-action="quiz-back" aria-label="返回首页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <div class="quiz-head-copy">
+          <div id="quizBankName" class="quiz-bank-name"></div>
+          <div class="quiz-meta">
+            <span id="quizTypeChip" class="type-chip"></span>
+            <span id="quizCounter" class="quiz-counter"></span>
+          </div>
+        </div>
+        <div class="quiz-head-spacer" aria-hidden="true"></div>
+      </header>
+      <div class="quiz-progress" role="progressbar" aria-label="本轮刷题进度" aria-valuemin="0" aria-valuemax="100" id="quizProgress">
+        <div id="quizProgressBar" class="quiz-progress-bar"></div>
+      </div>
+      <main id="quizBody" class="screen-scroll quiz-body"></main>
+      <footer id="quizActions" class="action-bar"></footer>
+    </section>
+
+    <!-- 题库管理 -->
+    <section id="screen-library" class="screen" aria-labelledby="libraryTitle" hidden>
+      <header class="sub-header">
+        <button type="button" class="icon-btn" data-action="library-back" aria-label="返回首页">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <h2 id="libraryTitle">题库管理</h2>
+        <div class="sub-header-spacer" aria-hidden="true"></div>
+      </header>
+      <main id="libraryBody" class="screen-scroll page-content"></main>
+    </section>
+
+    <!-- 待校对 -->
+    <section id="screen-pending" class="screen" aria-labelledby="pendingTitle" hidden>
+      <header class="sub-header">
+        <button type="button" class="icon-btn" data-action="pending-back" aria-label="返回">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <h2 id="pendingTitle">待校对题目</h2>
+        <div class="sub-header-spacer" aria-hidden="true"></div>
+      </header>
+      <main id="pendingBody" class="screen-scroll page-content"></main>
+    </section>
+
+    <!-- 导入预览 -->
+    <section id="screen-preview" class="screen" aria-labelledby="previewTitle" hidden>
+      <header class="sub-header">
+        <button type="button" class="icon-btn" data-action="cancel-preview" aria-label="取消导入">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <h2 id="previewTitle">导入预览</h2>
+        <div class="sub-header-spacer" aria-hidden="true"></div>
+      </header>
+      <main id="previewBody" class="screen-scroll page-content"></main>
+      <footer id="previewActions" class="action-bar"></footer>
+    </section>
+
+    <!-- 通用弹窗（确认框、格式说明、待校对编辑、完成总结） -->
+    <div id="modalLayer" class="modal-layer" hidden>
+      <div class="modal-backdrop" data-action="modal-close"></div>
+      <section id="modalPanel" class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+        <header class="modal-head">
+          <h2 id="modalTitle"></h2>
+          <button type="button" id="modalCloseBtn" class="icon-btn icon-btn-sm" data-action="modal-close" aria-label="关闭弹窗">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </header>
+        <div id="modalBody" class="modal-body"></div>
+        <footer id="modalFoot" class="modal-foot"></footer>
+      </section>
+    </div>
+
+    <!-- Toast / 加载层 -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="loadingOverlay" class="loading-layer" role="status" aria-live="polite" hidden>
+      <div class="loading-card">
+        <span class="spinner" aria-hidden="true"></span>
+        <p id="loadingText">正在处理…</p>
+      </div>
+    </div>
+  </div>
+
+  <input id="docxInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+  <input id="backupInput" type="file" accept=".json,application/json" hidden>
+
+  <template id="formatHelpTemplate">
+    <div class="help-content">
+      <section class="help-section">
+        <h3>支持的文件</h3>
+        <p>仅支持未加密的 <code>.docx</code> 文件（Word 2007 及以上）。旧版 <code>.doc</code> 请先在 Word 中“另存为” <code>.docx</code>。</p>
+        <p class="help-warning">扫描图片、文本框、公式、复杂表格和页眉页脚中的文字可能无法读取。无法保证任意 Word 文档都能 100% 识别。</p>
+      </section>
+
+      <section class="help-section">
+        <h3>题型标题</h3>
+        <p>题型标题单独成段即可：单选题、多选题、填空题、判断题、简答题。带“一、”“（二）”等序号也支持；“实操题”及其“案例：”会按简答题处理。</p>
+      </section>
+
+      <section class="help-section">
+        <h3>选择题</h3>
+        <pre class="help-code">单选题
+Spring Boot 的启动注解是？
+A. @SpringBootApplication
+B. @Service
+C. @Controller
+D. @Repository
+答案：A</pre>
+        <p>选项支持 <code>A.</code>、<code>A、</code>、<code>A)</code>、<code>A．</code>、<code>（A）</code>；多选题答案可写成 <code>A, B, C.</code>、<code>A、B、C</code> 或 <code>ABC</code>。</p>
+      </section>
+
+      <section class="help-section">
+        <h3>填空题与判断题</h3>
+        <pre class="help-code">填空题
+Spring Boot 的 ______ 用于配置端口。
+答案：server.port
+
+判断题
+Spring Boot 内置了 Tomcat。
+正确答案：正确</pre>
+        <p>填空题用两个及以上下划线表示空；判断题答案支持“正确/错误”“对/错”“T/F”“√/×”。</p>
+      </section>
+
+      <section class="help-section">
+        <h3>简答题与实操题</h3>
+        <pre class="help-code">简答题
+什么是控制反转？
+答：控制反转是把对象的创建和依赖管理
+交给容器负责。
+
+实操题
+案例：为学生管理系统设计数据表。
+答案：可以使用以下 SQL：
+CREATE TABLE Student (ID INT PRIMARY KEY);</pre>
+        <p>简答题答案以 <code>答：</code>、<code>答案：</code> 或 <code>正确答案：</code> 开头，后续连续段落会合并进答案，直到遇到空行、下一个题型标题或下一个“案例：”。SQL / 代码续行不会被当成新题。</p>
+      </section>
+
+      <section class="help-section">
+        <h3>识别不了怎么办？</h3>
+        <p>题目如果缺少答案、选择题答案不是选项字母、单选题却给了多个答案等，不会被丢弃，而是进入“待校对”。在首页或题库管理中打开“待校对”，手动修改题型、题干、选项和答案后即可加入题库。</p>
+      </section>
+
+      <section class="help-section help-section-last">
+        <h3>排版建议</h3>
+        <ul class="help-list">
+          <li>每道题之间保留一个空行，尤其是简答题。</li>
+          <li>选项和答案各自单独成段，不要放进表格或文本框。</li>
+          <li>尽量保留“单选题 / 多选题 / 填空题 / 判断题 / 简答题”这样的题型标题。</li>
+        </ul>
+      </section>
+    </div>
+  </template>
+</body>
+</html>
