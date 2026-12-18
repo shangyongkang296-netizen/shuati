@@ -237,42 +237,7 @@ Service Worker 和完整 PWA 安装要求**安全上下文**：`https://` 或 `h
 
 如果需要在手机上真正离线使用，可以把整个静态目录部署到任意支持 HTTPS 的静态托管（GitHub Pages、Cloudflare Pages、Netlify、Vercel 等，不需要后端），或者给本地服务配置手机信任的 HTTPS 证书。部署到新的 HTTPS 地址后，原有局域网 HTTP 地址下的数据不会自动迁移，请先导出备份再恢复。
 
-### 部署到 GitHub Pages（最常用的免费 HTTPS 方案）
 
-1. 在 GitHub 新建一个仓库（例如 `shuati`）。如果使用免费账号，仓库需要是 Public。
-2. 把本项目的**内容**上传到仓库根目录，确保仓库根目录能直接看到 `index.html`（不要把整个外层文件夹再套一层）。
-   - 网页上传：打开仓库 → Add file → Upload files → 拖入项目中的文件和文件夹 → Commit changes；
-   - 或使用 Git 命令：
-
-     ```bash
-     git config --global user.name "你的名字"
-     git config --global user.email "你的邮箱"
-     cd "项目目录"
-     git init
-     git add .
-     git commit -m "Initial commit"
-     git branch -M main
-     git remote add origin https://github.com/你的用户名/shuati.git
-     git push -u origin main
-     ```
-
-3. 打开仓库的 **Settings → Pages**：
-   - Source 选择 **Deploy from a branch**；
-   - Branch 选择 **main**，目录选择 **/ (root)**；
-   - 点击 **Save**。
-4. 等待 1–2 分钟，访问：
-
-   ```text
-   https://你的用户名.github.io/shuati/
-   ```
-
-5. 这个地址是 HTTPS 的，Service Worker、离线缓存和“添加到主屏幕”都能正常工作。注意它的本地数据和 `localhost:8000` 的数据不互通，需要重新导入题库，或在旧地址导出备份后到新地址恢复。
-
-说明：
-
-- `samples/` 里是真实题库文件。如果仓库公开且不想公开这些文件，上传前先删除 `samples/`；它们不影响网页运行。
-- 以后更新网页文件时，修改并提交到 `main` 即可；如果改了 CSS / JS，记得同步修改 `sw.js` 的 `CACHE_VERSION`。
-- 没有 Git 命令时，可以安装 [GitHub Desktop](https://desktop.github.com/) 完成同样的上传，或直接使用 GitHub 网页上传。
 
 ### 维护提示
 
